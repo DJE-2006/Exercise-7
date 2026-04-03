@@ -2,15 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializeApp } from 'firebase/app';
 import { getReactNativePersistence, initializeAuth } from 'firebase/auth';
 
-// TODO: Replace with your Firebase project credentials
-// Get these from Firebase Console: Project Settings → Web App
+// Firebase project credentials
 const firebaseConfig = {
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_AUTH_DOMAIN',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_STORAGE_BUCKET',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_APP_ID',
+  apiKey: 'AIzaSyDE9AjKRewy9OcvpttIDg8So3B658N9VQM',
+  authDomain: 'streaming-app-1308b.firebaseapp.com',
+  projectId: 'streaming-app-1308b',
+  storageBucket: 'streaming-app-1308b.firebasestorage.app',
+  messagingSenderId: '575781271601',
+  appId: '1:575781271601:web:4a260c1dcd505ee8957d10',
+  measurementId: 'G-LJ3HG08PTJ',
 };
 
 // Initialize Firebase
