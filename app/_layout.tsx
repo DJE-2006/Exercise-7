@@ -6,18 +6,18 @@ import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import { PlayerProvider } from '@/contexts/player-context';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { ThemeProvider as AppThemeProvider, useTheme } from '@/contexts/theme-context';
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  const { effectiveTheme } = useTheme();
   const { isLoading, user } = useAuth();
 
   if (isLoading) {
-    return null; // Or a splash screen component
+    return null;
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={effectiveTheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Stack screenOptions={{ headerShown: false }}>
         {user ? (
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -33,11 +33,13 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <PlayerProvider>
-        <RootLayoutNav />
-      </PlayerProvider>
-    </AuthProvider>
+    <AppThemeProvider>
+      <AuthProvider>
+        <PlayerProvider>
+          <RootLayoutNav />
+        </PlayerProvider>
+      </AuthProvider>
+    </AppThemeProvider>
   );
 }
 

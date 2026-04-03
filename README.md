@@ -12,6 +12,13 @@ A modern, fully-featured music discovery and streaming application built with Re
   - Favorite artists and genres selection
   - Secure user persistence
 
+- **Theme System** 🎨
+  - Light Mode: Bright, clean interface
+  - Dark Mode: Low-light optimized interface
+  - Auto Mode: System preference detection
+  - Theme persistence across sessions
+  - Customizable color palettes
+
 - **Music Discovery**
   - Personalized recommendations
   - Trending tracks and playlists
@@ -130,6 +137,41 @@ streaming-app/
 - **Spacing**: 8px base unit grid system
 - **Elevation**: Subtle shadow and depth effects
 - **Accessibility**: 44x44+ touch targets, clear color contrast
+
+## 🌙 Theme System
+
+The app features a comprehensive theme system supporting multiple display modes:
+
+- **Light Mode** - Bright, clean interface optimized for daytime use
+- **Dark Mode** - Dark interface for low-light environments
+- **Auto Mode** - Automatically switches based on system preferences
+
+### Quick Theme Usage
+
+Access theme settings in the **Profile** tab under "Theme Settings". Users can:
+- Switch between Light, Dark, and Auto modes
+- See current effective theme
+- Theme preference automatically persists
+
+### For Developers
+
+Use the `useTheme()` hook to access theme colors in any component:
+
+```typescript
+import { useTheme } from '@/hooks/use-app-theme';
+
+export function MyComponent() {
+  const { colors, isDark } = useTheme();
+  
+  return (
+    <View style={{ backgroundColor: colors.background }}>
+      <Text style={{ color: colors.text }}>Themed content</Text>
+    </View>
+  );
+}
+```
+
+**For complete theme customization guide, see [THEME_SYSTEM.md](./THEME_SYSTEM.md)**
 
 ## 🔐 Security
 

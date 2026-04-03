@@ -1,4 +1,5 @@
 import { useAuth } from '@/contexts/auth-context';
+import { useTheme } from '@/hooks/use-app-theme';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
@@ -25,15 +26,10 @@ const SAMPLE_ARTISTS = [
   { id: '6', name: 'Ariana Grande' },
 ];
 
-const accentColor = '#1DB954';
-const backgroundColor = '#0a0a0a';
-const cardBackground = '#1a1a1a';
-const textColor = '#FFFFFF';
-const secondaryText = '#9CA3AF';
-
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, signOut } = useAuth();
+  const { colors, theme, setTheme, isDark } = useTheme();
 
   const [editMode, setEditMode] = useState(false);
   const [selectedGenres, setSelectedGenres] = useState<string[]>(
@@ -58,7 +54,6 @@ export default function ProfileScreen() {
   };
 
   const handleSaveChanges = () => {
-    // Save preferences locally
     setEditMode(false);
     Alert.alert('Success', 'Your preferences have been saved!');
   };
@@ -82,7 +77,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.contentContainer}
@@ -90,12 +85,12 @@ export default function ProfileScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={[styles.headerTitle, { color: textColor }]}>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
             Profile
           </Text>
           {!editMode && (
             <TouchableOpacity onPress={() => setEditMode(true)}>
-              <Text style={[styles.editButton, { color: accentColor }]}>
+              <Text style={[styles.editButton, { color: colors.tint }]}>
                 Edit
               </Text>
             </TouchableOpacity>
@@ -103,30 +98,80 @@ export default function ProfileScreen() {
         </View>
 
         {/* User Info */}
-        <View style={[styles.infoSection, { backgroundColor: cardBackground }]}>
+        <View style={[styles.infoSection, { backgroundColor: colors.card }]}>
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: secondaryText }]}>Name</Text>
-            <Text style={[styles.infoValue, { color: textColor }]}>
+            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Name</Text>
+            <Text style={[styles.infoValue, { color: colors.text }]}>
               {user?.name || 'Not set'}
             </Text>
           </View>
-          <View style={[styles.divider, { backgroundColor: '#2a2a2a' }]} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: secondaryText }]}>Email</Text>
-            <Text style={[styles.infoValue, { color: textColor }]}>
+            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Email</Text>
+            <Text style={[styles.infoValue, { color: colors.text }]}>
               {user?.email || 'Not set'}
             </Text>
+          </View>
+        </View>
+
+        {/* Theme Settings Section */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Theme Settings
+          </Text>
+          
+          <View style={[styles.themeContainer, { backgroundColor: colors.card }]}>
+            <View style={styles.themeOptions}>
+              {(['light', 'dark', 'auto'] as const).map((themeOption) => (
+                <TouchableOpacity
+                  key={themeOption}
+                  style={[
+                    styles.themeOption,
+                    {
+                      backgroundColor: theme === themeOption ? colors.tint : colors.backgroundSecondary,
+                      borderColor: theme === themeOption ? colors.tint : colors.border,
+                    },
+                  ]}
+                  onPress={() => setTheme(themeOption)}
+                >
+                  <Text
+                    style={[
+                      styles.themeOptionText,
+                      {
+                        color: theme === themeOption 
+                          ? (isDark ? colors.text : '#000000')
+                          : colors.text,
+                        fontWeight: theme === themeOption ? '700' : '600',
+                      },
+                    ]}
+                  >
+                    {themeOption.charAt(0).toUpperCase() + themeOption.slice(1)}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            
+            <View style={[styles.currentThemeInfo, { backgroundColor: colors.backgroundSecondary }]}>
+              <Text style={[styles.currentThemeLabel, { color: colors.textSecondary }]}>
+                Current Theme
+              </Text>
+              <Text style={[styles.currentThemeValue, { color: colors.text }]}>
+                {theme === 'auto' 
+                  ? `Auto (${isDark ? 'Dark' : 'Light'})` 
+                  : theme.charAt(0).toUpperCase() + theme.slice(1)}
+              </Text>
+            </View>
           </View>
         </View>
 
         {/* Favorite Genres Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: textColor }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
               Favorite Genres
             </Text>
             {editMode && (
-              <Text style={[styles.selectedCount, { color: accentColor }]}>
+              <Text style={[styles.selectedCount, { color: colors.tint }]}>
                 {selectedGenres.length} selected
               </Text>
             )}
@@ -140,8 +185,8 @@ export default function ProfileScreen() {
                   styles.genreTag,
                   {
                     backgroundColor: selectedGenres.includes(genre)
-                      ? accentColor
-                      : cardBackground,
+                      ? colors.tint
+                      : colors.card,
                   },
                 ]}
                 onPress={() => editMode && handleGenreToggle(genre)}
@@ -151,7 +196,9 @@ export default function ProfileScreen() {
                   style={[
                     styles.genreTagText,
                     {
-                      color: selectedGenres.includes(genre) ? '#000000' : textColor,
+                      color: selectedGenres.includes(genre) 
+                        ? (isDark ? colors.text : '#000000')
+                        : colors.text,
                     },
                   ]}
                 >
@@ -165,11 +212,11 @@ export default function ProfileScreen() {
         {/* Favorite Artists Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: textColor }]}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
               Favorite Artists
             </Text>
             {editMode && (
-              <Text style={[styles.selectedCount, { color: accentColor }]}>
+              <Text style={[styles.selectedCount, { color: colors.tint }]}>
                 {selectedArtists.length} selected
               </Text>
             )}
@@ -183,8 +230,8 @@ export default function ProfileScreen() {
                   styles.artistItem,
                   {
                     backgroundColor: selectedArtists.includes(artist.id)
-                      ? accentColor
-                      : cardBackground,
+                      ? colors.tint
+                      : colors.card,
                   },
                 ]}
                 onPress={() => editMode && handleArtistToggle(artist.id)}
@@ -194,7 +241,9 @@ export default function ProfileScreen() {
                   style={[
                     styles.artistName,
                     {
-                      color: selectedArtists.includes(artist.id) ? '#000000' : textColor,
+                      color: selectedArtists.includes(artist.id) 
+                        ? (isDark ? colors.text : '#000000')
+                        : colors.text,
                     },
                   ]}
                 >
@@ -206,30 +255,30 @@ export default function ProfileScreen() {
         </View>
 
         {/* Statistics */}
-        <View style={[styles.statsSection, { backgroundColor: cardBackground }]}>
-          <Text style={[styles.statsTitle, { color: textColor }]}>
+        <View style={[styles.statsSection, { backgroundColor: colors.card }]}>
+          <Text style={[styles.statsTitle, { color: colors.text }]}>
             Your Statistics
           </Text>
           <View style={styles.statRow}>
             <View style={styles.stat}>
-              <Text style={[styles.statValue, { color: accentColor }]}>
+              <Text style={[styles.statValue, { color: colors.tint }]}>
                 {selectedGenres.length}
               </Text>
-              <Text style={[styles.statLabel, { color: secondaryText }]}>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
                 Genres
               </Text>
             </View>
             <View
               style={[
                 styles.statDivider,
-                { backgroundColor: '#2a2a2a' },
+                { backgroundColor: colors.border },
               ]}
             />
             <View style={styles.stat}>
-              <Text style={[styles.statValue, { color: accentColor }]}>
+              <Text style={[styles.statValue, { color: colors.tint }]}>
                 {selectedArtists.length}
               </Text>
-              <Text style={[styles.statLabel, { color: secondaryText }]}>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
                 Artists
               </Text>
             </View>
@@ -241,32 +290,32 @@ export default function ProfileScreen() {
           {editMode ? (
             <>
               <TouchableOpacity
-                style={[styles.primaryBtn, { backgroundColor: accentColor }]}
+                style={[styles.primaryBtn, { backgroundColor: colors.tint }]}
                 onPress={handleSaveChanges}
               >
-                <Text style={[styles.primaryBtnText, { color: '#000000' }]}>
+                <Text style={[styles.primaryBtnText, { color: isDark ? colors.text : '#000000' }]}>
                   Save Changes
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.secondaryBtn, { borderColor: secondaryText }]}
+                style={[styles.secondaryBtn, { borderColor: colors.textSecondary }]}
                 onPress={() => {
                   setEditMode(false);
                   setSelectedGenres(user?.favoriteGenres || []);
                   setSelectedArtists(user?.favoriteArtists || []);
                 }}
               >
-                <Text style={[styles.secondaryBtnText, { color: secondaryText }]}>
+                <Text style={[styles.secondaryBtnText, { color: colors.textSecondary }]}>
                   Cancel
                 </Text>
               </TouchableOpacity>
             </>
           ) : (
             <TouchableOpacity
-              style={[styles.logoutBtn, { borderColor: '#EF4444' }]}
+              style={[styles.logoutBtn, { borderColor: colors.error }]}
               onPress={handleLogout}
             >
-              <Text style={[styles.logoutBtnText, { color: '#EF4444' }]}>
+              <Text style={[styles.logoutBtnText, { color: colors.error }]}>
                 Logout
               </Text>
             </TouchableOpacity>
@@ -432,6 +481,44 @@ const styles = StyleSheet.create({
   },
   logoutBtnText: {
     fontSize: 16,
+    fontWeight: '700',
+  },
+  themeContainer: {
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 12,
+    gap: 16,
+  },
+  themeOptions: {
+    flexDirection: 'row',
+    gap: 10,
+    justifyContent: 'space-between',
+  },
+  themeOption: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    borderWidth: 2,
+  },
+  themeOptionText: {
+    fontSize: 13,
+  },
+  currentThemeInfo: {
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  currentThemeLabel: {
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  currentThemeValue: {
+    fontSize: 14,
     fontWeight: '700',
   },
 });
